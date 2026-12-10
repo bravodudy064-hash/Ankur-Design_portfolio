@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ankur Kumar — Edit Quest</title>
+<meta name="claude:search" content="A video editing portfolio built as a retro pixel platformer. Visitors walk a pixel character through World 1-1 and enter arcade cabinets to watch six edited videos: reels, motion graphics and short ad films. Also has a level-select grid, a player stats card and a contact screen, styled like an 8-bit game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, confident, game-show energy — a showreel you play, not scroll.
+   IDEA: an 8-bit platformer cartridge; every video is a level inside an arcade cabinet.
+   PICTURE: a live side-scrolling World 1-1 with a pixel editor walking between cabinets.
+   COLOUR+TYPE: NES sky blue, brick ground, coin yellow, red accent; night level in dark. Press Start 2P + Pixelify Sans.
+   LAYOUT: HUD bar, game stage, level-select cartridges, player card, Player 2 contact, footer. */
+:root{color-scheme:light dark;--sky:light-dark(#5c94fc,#14123d);--sky2:light-dark(#8fb6ff,#24205e);--ink:light-dark(#101010,#f3f1ff);--panel:light-dark(#ffffff,#1e1b4f);--line:#101010;--brick:#c84c0c;--brick2:#7a2c04;--coin:#fcbc3c;--red:#e40058;--grass:#00a844;--mute:light-dark(#4a4a5a,#b9b4e8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:18px/1.5 "Pixelify Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.px{font-family:"Press Start 2P",monospace;font-weight:400;line-height:1.3;text-wrap:balance}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.box{background:var(--panel);border:4px solid var(--line);box-shadow:6px 6px 0 var(--line)}
+button{font:inherit;cursor:pointer}:focus-visible{outline:3px dashed var(--red);outline-offset:3px}
+.btn{font-family:"Press Start 2P",monospace;font-size:13px;min-height:44px;padding:12px 18px;background:var(--coin);color:#101010;border:4px solid var(--line);box-shadow:4px 4px 0 var(--line)}
+.btn:active{transform:translate(4px,4px);box-shadow:none}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hud{position:sticky;top:0;z-index:20;background:#101010;color:#fff;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:10px max(5vw,16px);font-family:"Press Start 2P",monospace;font-size:12px}
+.hud .nm{color:var(--coin);font-size:13px}.hud .grow{flex:1}.hud a{color:#fff;text-decoration:none;padding:6px 0}.hud a:hover{color:var(--coin)}
+.hud .st{display:flex;gap:18px;flex-wrap:wrap}.hud b{font-weight:400;color:var(--coin)}
+.snd{background:none;border:2px solid #fff;color:#fff;font-family:inherit;font-size:10px;padding:6px 8px;min-height:32px}
+@media(max-width:600px){.hud nav{display:none}.hud{font-size:10px}}
+</style>
+<header class="hud">
+  <span class="nm">ANKUR KUMAR</span>
+  <span class="st"><span>XP <b id="xp">000000</b></span><span>&#9679;&times;<b id="coins">00</b></span><span>CLEAR <b id="clr">0/6</b></span></span>
+  <span class="grow"></span>
+  <nav class="st"><a href="#levels">Levels</a><a href="#player">Player</a><a href="#hire">Hire</a></nav>
+  <button class="snd" id="snd" aria-pressed="true">SOUND ON</button>
+</header>
+
+<style>
+.stage{padding:clamp(18px,3vw,36px) max(5vw,16px) 0}
+.intro{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.intro h1{margin:0;font-size:clamp(24px,4.4vw,46px);color:#fff;text-shadow:4px 4px 0 #101010}
+.intro p{margin:0;max-width:46ch;font-size:19px;color:#fff;text-shadow:2px 2px 0 #101010}
+.game{position:relative;height:clamp(320px,58vh,540px);border:4px solid var(--line);border-bottom:0;background:var(--sky2);overflow:hidden;touch-action:manipulation}
+.game canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;outline:none}
+.start{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;background:rgba(10,8,40,.55);color:#fff}
+.start h2{margin:0;font-size:clamp(22px,5vw,44px);color:var(--coin);text-shadow:4px 4px 0 #101010}
+.start p{margin:0;font-family:"Press Start 2P",monospace;font-size:11px;line-height:2}
+.blink{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.start[hidden]{display:none}
+.help{position:absolute;left:10px;top:10px;font-family:"Press Start 2P",monospace;font-size:10px;color:#fff;text-shadow:2px 2px 0 #101010;pointer-events:none}
+.pad{display:none;gap:10px;justify-content:space-between;padding:10px;background:#101010;border:4px solid var(--line);border-top:0}
+.pad div{display:flex;gap:10px}.pad button{width:64px;height:56px;background:#2a2a2a;color:#fff;border:3px solid #555;font-family:"Press Start 2P",monospace;font-size:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad .a{background:var(--red);border-color:#ff6aa0;border-radius:50%;width:58px}.pad .b{background:var(--coin);color:#101010;border-color:#ffe08a;border-radius:50%;width:58px}
+@media (pointer:coarse),(max-width:700px){.pad{display:flex}.help{display:none}}
+.under{height:14px;background:repeating-linear-gradient(90deg,var(--brick) 0 30px,var(--brick2) 30px 32px);border:4px solid var(--line);border-top:0}
+</style>
+<section class="stage" aria-label="Playable portfolio">
+  <div class="wrap">
+    <div class="intro">
+      <h1>Edit Quest: World&nbsp;1-1</h1>
+      <p>I'm Ankur, a video editor. Every cabinet below holds one of my edits. Walk up, press down, watch.</p>
+    </div>
+    <div class="game" id="game">
+      <canvas id="cv" tabindex="0" aria-label="Pixel game world. Use arrow keys to walk, up to jump, down to open a level."></canvas>
+      <div class="help" id="help">&larr; &rarr; WALK &nbsp; &uarr; JUMP &nbsp; &darr; PLAY</div>
+      <div class="start" id="start">
+        <h2>EDIT QUEST</h2>
+        <button class="btn" id="go">PRESS START</button>
+        <p class="blink">6 LEVELS &middot; 1 PLAYER</p>
+      </div>
+    </div>
+    <div class="pad" id="pad" aria-hidden="true">
+      <div><button data-k="L">&#9664;</button><button data-k="R">&#9654;</button></div>
+      <div><button class="b" data-k="D">B</button><button class="a" data-k="U">A</button></div>
+    </div>
+    <div class="under"></div>
+  </div>
+</section>
+
+<style>
+#levels h2,#player h2,#hire h2{font-size:clamp(20px,3vw,32px);margin:0 0 8px;color:#fff;text-shadow:3px 3px 0 #101010}
+.sub{margin:0 0 26px;color:#fff;text-shadow:2px 2px 0 #101010;font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:26px}
+.cart{display:flex;flex-direction:column;padding:0;text-align:left;color:var(--ink)}
+.cart .sh{position:relative;aspect-ratio:16/10;background:#000;border-bottom:4px solid var(--line);overflow:hidden}
+.cart img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.cart:hover img{transform:scale(1.05)}
+.tag{position:absolute;left:8px;top:8px;background:#101010;color:var(--coin);font-family:"Press Start 2P",monospace;font-size:11px;padding:6px 8px}
+.won{position:absolute;right:8px;top:8px;background:var(--red);color:#fff;font-family:"Press Start 2P",monospace;font-size:10px;padding:6px 8px}
+.cart .bd{padding:14px 16px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cart h3{margin:0;font-size:14px}
+.cart p{margin:0;font-size:17px;color:var(--mute);flex:1}
+.meta{display:flex;gap:8px;flex-wrap:wrap}.meta span{font-family:"Press Start 2P",monospace;font-size:10px;border:2px solid var(--line);padding:4px 6px;white-space:nowrap;background:var(--coin);color:#101010}
+.meta span+span{background:transparent;color:var(--ink);border-color:currentColor}
+.play{align-self:start;margin-top:6px}
+</style>
+<section class="band" id="levels">
+  <div class="wrap">
+    <h2>Level select</h2>
+    <p class="sub">No time to play? Pick a cartridge and skip straight to the edit.</p>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<style>
+#player{background:var(--brick);border-block:4px solid var(--line);background-image:linear-gradient(var(--brick2) 2px,transparent 2px),linear-gradient(90deg,var(--brick2) 2px,transparent 2px);background-size:64px 32px}
+.pc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:26px}
+.card{padding:22px}.av{display:flex;gap:18px;align-items:center;margin-bottom:16px}
+.av canvas{width:96px;height:120px;image-rendering:pixelated;background:var(--sky);border:4px solid var(--line)}
+.av h3{margin:0 0 6px;font-size:16px}.av div span{font-family:"Press Start 2P",monospace;font-size:11px;color:var(--red)}
+.sts{display:grid;grid-template-columns:1fr auto;gap:10px 16px;margin:0}.sts dt{color:var(--mute)}.sts dd{margin:0;font-family:"Press Start 2P",monospace;font-size:13px;text-align:right;white-space:nowrap}
+.ab{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.ab li{display:grid;grid-template-columns:28px 1fr;gap:4px 12px;align-items:start}
+.ab i{grid-row:span 2;width:24px;height:24px;background:var(--coin);border:3px solid var(--line);margin-top:2px}
+.ab b{font-family:"Press Start 2P",monospace;font-weight:400;font-size:12px;line-height:1.6}
+.ab small{font-size:16px;color:var(--mute)}
+.ab button{background:none;border:0;padding:0 2px;color:var(--red);text-decoration:underline;font:inherit;min-height:0}
+@media(max-width:760px){.pc{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="player">
+  <div class="wrap">
+    <h2>Player 1</h2>
+    <p class="sub">Character sheet, pulled straight from the levels above.</p>
+    <div class="pc">
+      <div class="box card">
+        <div class="av"><canvas id="ava" width="24" height="30"></canvas><div><h3>Ankur Kumar</h3><span>CLASS: VIDEO EDITOR</span></div></div>
+        <dl class="sts">
+          <dt>Levels shipped</dt><dd>6</dd>
+          <dt>Total runtime</dt><dd>2:23</dd>
+          <dt>Vertical / landscape</dt><dd>3 / 3</dd>
+          <dt>Top source res</dt><dd>4K</dd>
+          <dt>Shortest level</dt><dd>0:15</dd>
+        </dl>
+      </div>
+      <div class="box card">
+        <h3 style="margin:0 0 16px;font-size:14px">Abilities unlocked</h3>
+        <ul class="ab" id="ab"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#hire{text-align:center}
+.p2{max-width:760px;margin:0 auto;padding:clamp(24px,4vw,44px)}
+.p2 h2{color:var(--ink)!important;text-shadow:none!important}
+.p2 p{margin:0 auto 22px;max-width:50ch}
+.slots{display:grid;gap:12px;max-width:520px;margin:0 auto 24px;text-align:left}
+.slot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border:3px dashed var(--mute);padding:12px 14px}
+.slot span:first-child{font-family:"Press Start 2P",monospace;font-size:11px;padding-top:4px}.slot span:last-child{color:var(--mute)}
+.cont{font-family:"Press Start 2P",monospace;font-size:12px;margin-top:22px;color:var(--mute)}
+footer{background:#101010;color:#fff;padding:22px max(5vw,16px);display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;font-family:"Press Start 2P",monospace;font-size:10px;line-height:2}
+footer a{color:var(--coin)}
+</style>
+<section class="band" id="hire">
+  <div class="box p2">
+    <h2>Player 2, press start</h2>
+    <p>Got footage that needs a story, a reel that needs to hook in the first second, or a product that needs to move? Let's team up.</p>
+    <div class="slots">
+      <div class="slot"><span>EMAIL</span><span>insert your email</span></div>
+      <div class="slot"><span>INSTAGRAM</span><span>insert your handle</span></div>
+    </div>
+    <a class="btn" href="#levels" style="display:inline-block;text-decoration:none">REPLAY LEVELS</a>
+    <div class="cont blink">CONTINUE? 9</div>
+  </div>
+</section>
+<footer><span>&copy; 2026 ANKUR KUMAR</span><a href="#">BACK TO START &#9650;</a></footer>
+
+<style>
+dialog{padding:0;border:0;background:transparent;max-width:min(96vw,980px);width:100%;color:var(--ink)}
+dialog::backdrop{background:rgba(8,6,30,.82)}
+.crt{background:#2b2b2b;border:4px solid var(--line);box-shadow:8px 8px 0 #000;padding:14px}
+.crt .scr{background:#000;display:grid;place-items:center;border:4px solid #111;border-radius:10px;overflow:hidden;position:relative}
+.crt video{display:block;max-width:100%;max-height:68vh;width:auto;height:auto}
+.crt .scr::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.18) 2px 3px)}
+.ci{display:flex;gap:12px 20px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:14px 4px 2px;color:#fff}
+.ci h3{margin:0;font-size:14px;color:var(--coin)}.ci p{margin:4px 0 0;font-size:17px;color:#ddd;max-width:60ch}
+.x{background:var(--red);color:#fff}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:50;background:#101010;color:var(--coin);border:4px solid var(--coin);font-family:"Press Start 2P",monospace;font-size:13px;padding:14px 18px;text-align:center;line-height:1.8;pointer-events:none;opacity:0;transition:opacity .25s}
+.toast.on{opacity:1}
+</style>
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="crt">
+    <div class="scr"><video id="vid" controls playsinline preload="metadata"></video></div>
+    <div class="ci"><div><h3 id="dt"></h3><p id="dd"></p></div><button class="btn x" id="cls">EXIT LEVEL</button></div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const L=[
+ {t:"Talking Head x Product",f:"9:16",d:"0:26",k:"Reel",s:"Creator-led reel: straight-to-camera talk cut against glossy car B-roll, with punchy word-by-word captions that hit on the beat."},
+ {t:"The AI Take",f:"9:16",d:"0:22",k:"Reel",s:"Studio character piece on social media and AI. Fast cutaways, comic timing and clean caption pops, down to the retro computer gag."},
+ {t:"Simple Ads Hit Hardest",f:"16:9",d:"0:15",k:"Motion",s:"Typography-led motion piece: notifications pile up, the web gets louder, then the message cuts through in calm, minimal type."},
+ {t:"SpeakX Product Motion",f:"16:9",d:"0:20",k:"Motion",s:"UI animation for a speaking app: logo build, a live voice waveform and a progress dashboard reveal, all in a soft orange system."},
+ {t:"Chai and Screens",f:"9:16",d:"0:30",k:"Ad film",s:"Warm domestic story ad: a mother and daughter over tea, a phone between them, paced to let the emotion land."},
+ {t:"Bad Day at HQ",f:"16:9",d:"0:30",k:"Short film",s:"Cinematic comedy beat: office tower, an urgent phone call and a reaction close-up that lands the punchline."}
+];
+const AB=[["Kinetic captions","Words that hit on the beat",[0,1,2]],["Motion graphics and UI animation","Interfaces and type that move with purpose",[2,3]],["Talking head and B-roll cutting","Keeping creators sharp and the product shining",[0,1]],["Story pacing for ads","Letting a 30-second story breathe",[4,5]],["Comedy timing","Holding the frame until the reaction lands",[1,5]],["Vertical-first reels","Built for the phone, hooked in second one",[0,1,4]]];
+const $=s=>document.querySelector(s);
+let st={c:[]};try{st=JSON.parse(localStorage.getItem("ankur-quest"))||st}catch(e){}
+const save=()=>{try{localStorage.setItem("ankur-quest",JSON.stringify(st))}catch(e){}};
+let coins=0,sound=true,AC=null;
+function beep(f,d,ty){if(!sound)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=ty||"square";o.frequency.setValueAtTime(f,AC.currentTime);if(ty!=="square")o.frequency.exponentialRampToValueAtTime(f*2,AC.currentTime+d);g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function hud(){$("#xp").textContent=String(st.c.length*100+coins*10).padStart(6,"0");$("#coins").textContent=String(coins).padStart(2,"0");$("#clr").textContent=st.c.length+"/6"}
+function grid(){$("#grid").innerHTML=L.map((l,i)=>`<button class="box cart" data-i="${i}"><div class="sh"><img src="posters/p${i+1}.jpg" alt="Still from ${l.t}" loading="lazy"><span class="tag">1-${i+1}</span>${st.c.includes(i)?'<span class="won">CLEAR</span>':''}</div><div class="bd"><h3>${l.t}</h3><div class="meta"><span>${l.k}</span><span>${l.f}</span><span>${l.d}</span></div><p>${l.s}</p><span class="btn play">PLAY &#9654;</span></div></button>`).join("")}
+$("#ab").innerHTML=AB.map(a=>`<li><i></i><b>${a[0]}</b><small>${a[1]} &middot; seen in ${a[2].map(i=>`<button data-i="${i}">1-${i+1}</button>`).join(" ")}</small></li>`).join("");
+grid();hud();
+const dlg=$("#dlg"),vid=$("#vid");let cur=-1;
+function open(i){cur=i;const l=L[i];$("#dt").textContent=`LEVEL 1-${i+1}: ${l.t}`;$("#dd").textContent=l.s;vid.src=`videos/v${i+1}.mp4`;vid.poster=`posters/p${i+1}.jpg`;beep(523,.08);setTimeout(()=>beep(784,.12),90);dlg.showModal();const p=vid.play();if(p)p.catch(()=>{})}
+function toast(m){const t=$("#toast");t.innerHTML=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1800)}
+dlg.addEventListener("close",()=>{vid.pause();vid.removeAttribute("src");vid.load();if(cur>=0){if(!st.c.includes(cur)){st.c.push(cur);save();grid();hud();toast(`LEVEL 1-${cur+1} CLEAR!<br>+100 XP`);[659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,.12),k*110))}cur=-1}setTimeout(()=>{if(started)cv.focus({preventScroll:true})},50)});
+$("#cls").onclick=()=>dlg.close();
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b)open(+b.dataset.i)});
+$("#snd").onclick=e=>{sound=!sound;e.target.textContent=sound?"SOUND ON":"SOUND OFF";e.target.setAttribute("aria-pressed",sound)};
+
+/* ---- game ---- */
+const cv=$("#cv"),cx=cv.getContext("2d"),gm=$("#game");
+const P=["....rrrrr...","...rrrrrrrr.","...hhhsskk..","..hshsssss..","..hshhssss..","..hhsssskkk.","....sssss...","...bbcccb...","..bbbckkcbb.",".bbbbcccbbbb",".ssbbbbbbbss",".sssbbbbbsss","...dddddd...","..ddd..ddd..","..kkk..kkk.."];
+const P2=P.slice(0,12).concat(["...dddddd...","...dd.ddd...","..kkk.dd....","......kkk..."].slice(0,3));
+const PC={r:"#fcbc3c",h:"#2a160a",s:"#d99a66",k:"#101010",b:"#17a89b",c:"#c9c9d6",d:"#2a2a3a"};
+function spr(c,m,x,y,sc,flip){for(let r=0;r<m.length;r++)for(let q=0;q<12;q++){const ch=m[r][flip?11-q:q];if(ch!==".")c.fillStyle=PC[ch],c.fillRect(x+q*sc,y+r*sc,sc,sc)}}
+const imgs=L.map((_,i)=>{const im=new Image();im.src=`posters/p${i+1}.jpg`;const o=document.createElement("canvas");o.width=16;o.height=12;im.onload=()=>{const g=o.getContext("2d"),a=im.width/im.height,ta=16/12;let sw=im.width,sh=im.height,sx=0,sy=0;if(a>ta){sw=sh*ta;sx=(im.width-sw)/2}else{sh=sw/ta;sy=(im.height-sh)/2}g.drawImage(im,sx,sy,sw,sh,0,0,16,12)};return o});
+const GAP=190,X0=170,WW=X0+6*GAP+220;
+const cabs=L.map((_,i)=>({x:X0+i*GAP,w:40,h:66}));
+const castle=X0+6*GAP+20;
+let coinsArr=[];for(let i=0;i<7;i++)for(let j=0;j<3;j++)coinsArr.push({x:X0-95+i*GAP+j*16,y:0,dy:40+(j===1?8:0),got:false});
+const pl={x:60,y:0,vx:0,vy:0,f:false,on:true,t:0};
+const K={};let S=2,VW=400,VH=180,GY=150,cam=0,started=false,near=-1,clouds=[];
+for(let i=0;i<9;i++)clouds.push({x:i*230+40,y:18+(i*37)%50,w:24+(i*13)%24});
+function fit(){const r=gm.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);S=Math.max(2,Math.floor(r.height/190));VW=r.width/S;VH=r.height/S;GY=VH-30;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);cx.setTransform(S*dpr,0,0,S*dpr,0,0);cx.imageSmoothingEnabled=false;if(pl.y===0)pl.y=GY}
+const fitObs=new ResizeObserver(fit);fitObs.observe(gm);
+let col={};const probe=document.createElement("i");probe.style.cssText="position:absolute;width:0;height:0;background:var(--sky)";document.body.appendChild(probe);
+function cols(){col.sky=getComputedStyle(probe).backgroundColor;col.dark=matchMedia("(prefers-color-scheme: dark)").matches&&document.documentElement.dataset.theme!=="light"||document.documentElement.dataset.theme==="dark"}
+cols();setInterval(cols,1000);
+function R(c,x,y,w,h){cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),w,h)}
+function txt(s,x,y,c,sz,al){cx.font=`${sz||8}px "Press Start 2P"`;cx.textAlign=al||"center";cx.fillStyle="#101010";cx.fillText(s,x+1,y+1);cx.fillStyle=c;cx.fillText(s,x,y)}
+let last=performance.now(),tt=0;
+function step(now){const dt=Math.min(.033,(now-last)/1000);last=now;tt+=dt;
+ const dir=(K.R?1:0)-(K.L?1:0);
+ if(started){pl.vx=dir*95;if(dir)pl.f=dir<0;if(K.U&&pl.on){pl.vy=-235;pl.on=false;beep(330,.12,"triangle")}}
+ pl.vy+=720*dt;pl.x=Math.max(8,Math.min(WW-20,pl.x+pl.vx*dt));pl.y+=pl.vy*dt;if(pl.y>=GY){pl.y=GY;pl.vy=0;pl.on=true}
+ if(dir&&pl.on)pl.t+=dt;
+ const pcx=pl.x+12;near=cabs.findIndex(c=>Math.abs(c.x+c.w/2-pcx)<26);
+ for(const c of coinsArr){if(!c.got&&Math.abs(c.x-pcx)<10&&Math.abs((GY-c.dy)-(pl.y-12))<16){c.got=true;coins++;hud();beep(988,.06);setTimeout(()=>beep(1319,.1),60)}}
+ cam+=(Math.max(0,Math.min(WW-VW,pl.x-VW*.4))-cam)*Math.min(1,dt*6);
+ draw();requestAnimationFrame(step)}
+function draw(){const d=col.dark;
+ R(col.sky||"#5c94fc",0,0,VW,VH);
+ if(d)for(let i=0;i<60;i++){const x=((i*97)%1400-cam*.1)%(VW+20),y=(i*53)%(GY-60);R((i+Math.floor(tt*2))%7?"#ffffff":"#fcbc3c",x<0?x+VW:x,y,1,1)}
+ if(d){R("#f4f1d0",VW-60-cam*.02,22,14,14);R(col.sky,VW-55-cam*.02,20,12,12)}
+ for(const c of clouds){let x=c.x-cam*.3;x=((x%1600)+1600)%1600-100;if(x>VW)continue;const w=c.w,y=c.y,cc=d?"#3a3580":"#ffffff";R(cc,x,y+6,w+16,8);R(cc,x+6,y,w,8);R(cc,x+w/2,y-4,10,6)}
+ for(let i=0;i<10;i++){const x=i*260+60-cam*.55,h=36+(i%3)*18;if(x>VW||x<-160)continue;const hc=d?"#1d5a3a":"#00a844",hd=d?"#123b26":"#007a30";for(let s=0;s<h;s+=6){const w=Math.max(12,(h-s)*2.4);R(hc,x+80-w/2,GY-s-6,w,6)}R(hd,x+70,GY-h+16,4,6);R(hd,x+88,GY-h+24,4,6)}
+ cx.save();cx.translate(-Math.round(cam),0);
+ for(let x=Math.floor(cam/16)*16;x<cam+VW+16;x+=16){R("#c84c0c",x,GY+15,16,VH);R("#7a2c04",x,GY+15,16,2);R("#7a2c04",x+15,GY+15,1,15);R("#7a2c04",x+7,GY+23,1,7);R("#7a2c04",x,GY+23,16,1);R(d?"#2c8a52":"#5ed86c",x,GY+15,16,3)}
+ R("#fff",30,GY-22,2,37);txt("START",31,GY-26,"#fcbc3c",6);
+ cabs.forEach((c,i)=>{const x=c.x,y=GY+15-c.h,hi=i===near,cl=st.c.includes(i);
+  R("#101010",x-2,y-2,c.w+4,c.h+2);R(cl?"#fcbc3c":"#e40058",x,y,c.w,c.h);R("#101010",x,y+12,c.w,2);
+  txt("1-"+(i+1),x+c.w/2,y+10,"#ffffff",7);
+  R("#101010",x+3,y+16,34,26);cx.drawImage(imgs[i],x+4,y+17,32,24);
+  if(Math.floor(tt*8)%2)R("rgba(255,255,255,.08)",x+4,y+17,32,12);
+  R("#2a2a2a",x+2,y+44,c.w-4,8);R("#e40058",x+10,y+46,4,4);R("#fcbc3c",x+18,y+46,4,4);R("#2f6bff",x+26,y+46,4,4);
+  R("rgba(0,0,0,.25)",x+c.w-6,y,6,c.h);
+  if(cl)txt("★",x+c.w/2,y-6,"#fcbc3c",8);
+  if(hi){const by=y-26+Math.sin(tt*6)*2;R("#101010",x-16,by-12,72,16);R("#ffffff",x-15,by-11,70,14);txt("▼ PLAY",x+20,by-1,"#e40058",7);txt(L[i].t.length>16?L[i].t.slice(0,15)+"…":L[i].t,x+20,y-44,"#ffffff",6)}
+ });
+ const cxs=castle;R("#101010",cxs-2,GY-49,64,64);R("#c84c0c",cxs,GY-47,60,62);for(let k=0;k<5;k++)R("#c84c0c",cxs+k*13,GY-55,8,8);R("#101010",cxs+22,GY-10,16,25);R("#7a2c04",cxs,GY-20,60,2);txt("HIRE",cxs+30,GY-28,"#fcbc3c",7);txt("ME",cxs+30,GY-18,"#fcbc3c",7);
+ if(pl.x+12>castle-4)txt("▼ TO CONTACT",cxs+30,GY-64,"#ffffff",6);
+ R("#ffffff",castle-40,GY-70,2,85);R("#e40058",castle-38,GY-70,14,9);
+ for(const c of coinsArr){if(c.got)continue;const w=Math.max(1,Math.abs(Math.cos(tt*4+c.x))*6),y=GY-c.dy+Math.sin(tt*3+c.x)*1.5;R("#101010",c.x-w/2-1,y-5,w+2,10);R("#fcbc3c",c.x-w/2,y-4,w,8)}
+ const fr=(pl.on&&Math.abs(pl.vx)>1&&Math.floor(pl.t*10)%2)?P2:P;
+ R("rgba(0,0,0,.2)",pl.x+2,GY+14,20,2);spr(cx,fr,Math.round(pl.x),Math.round(pl.y)-15*2+15,2,pl.f);
+ cx.restore();}
+requestAnimationFrame(step);
+function act(){if(!started||dlg.open)return;const pcx=pl.x+12;if(near>=0)open(near);else if(pcx>castle-4&&pcx<castle+60)$("#hire").scrollIntoView()}
+function begin(){started=true;$("#start").hidden=true;cv.focus({preventScroll:true});beep(659,.08);setTimeout(()=>beep(988,.15),90)}
+$("#start").onclick=()=>{if(!started)begin()};
+const KM={ArrowLeft:"L",a:"L",A:"L",ArrowRight:"R",d:"R",D:"R",ArrowUp:"U",w:"U",W:"U"," ":"U",ArrowDown:"D",s:"D",S:"D",e:"D",E:"D",Enter:"D"};
+function active(){return started&&!dlg.open&&(document.activeElement===cv)}
+addEventListener("keydown",e=>{const k=KM[e.key];if(!k||!active())return;e.preventDefault();if(k==="D"){if(!e.repeat)act();return}K[k]=true});
+addEventListener("keyup",e=>{const k=KM[e.key];if(k)K[k]=false});
+cv.addEventListener("blur",()=>{for(const k in K)K[k]=false});
+cv.addEventListener("click",e=>{if(!started){begin();return}const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left)/S+cam,wy=(e.clientY-r.top)/S;const i=cabs.findIndex(c=>wx>=c.x-4&&wx<=c.x+c.w+4&&wy>=GY+15-c.h-30&&wy<=GY+15);if(i>=0)open(i);else if(wx>castle&&wx<castle+60&&wy>GY-55)$("#hire").scrollIntoView()});
+for(const b of document.querySelectorAll("#pad button")){const k=b.dataset.k;b.addEventListener("pointerdown",e=>{e.preventDefault();if(!started)begin();if(k==="D"){act();return}K[k]=true;try{b.setPointerCapture(e.pointerId)}catch(_){}});for(const ev of["pointerup","pointercancel","pointerleave"])b.addEventListener(ev,()=>{if(k!=="D")K[k]=false})}
+const av=$("#ava").getContext("2d");av.imageSmoothingEnabled=false;spr(av,P,0,0,2,false);
+}
+</script>
+</body>
+</html>
