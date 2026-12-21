@@ -219,6 +219,7 @@ img,video{display:block}
 .jA .it{align-self:end}
 .jB{background:var(--pale);display:flex;flex-direction:column}
 .jB .role{color:var(--soft)}
+.jB .does{font-size:15px;line-height:1.42;margin-top:12px}
 .jB .big{font-size:clamp(60px,6.8vw,88px);margin-top:auto;padding-top:26px}
 .jB .big+.live{display:flex;align-items:center;gap:9px;font-size:15px;margin-top:16px}
 .live::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--red);animation:rec 1.4s ease-in-out infinite}
@@ -282,8 +283,8 @@ img,video{display:block}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes dot{40%{transform:translateY(-5px)}}
 .pick{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px;min-height:58px}
-.pick button{border:1.5px solid var(--red);color:var(--red);border-radius:22px;padding:9px 16px;min-height:44px;font-weight:500}
-.pick button:hover,.pick .main{background:var(--red);color:#fff}
+.pick button,.pick a{display:inline-flex;align-items:center;text-decoration:none;border:1.5px solid var(--red);color:var(--red);border-radius:22px;padding:9px 16px;min-height:44px;font-weight:500}
+.pick button:hover,.pick a:hover,.pick .main{background:var(--red);color:#fff}
 .fav[hidden]{display:none}
 .fav{list-style:none;margin:14px 0 0;padding:0;border-radius:20px;background:#f4f4f5;overflow:hidden}
 .fav li{display:flex;justify-content:space-between;gap:16px;padding:13px 18px;border-top:1px solid var(--line)}
@@ -454,6 +455,7 @@ body.still *,body.still *::before,body.still *::after{animation-play-state:pause
       </article>
       <article class="job jB">
         <h3>Inshorts</h3><p class="role">My current job</p>
+        <p class="does">Meta ads for Inpix, motion banners for brands in the Inshorts app, and local brand ads for Public.</p>
         <span class="big">1 year</span><p class="live">Completed, still working here</p>
       </article>
     </div>
@@ -513,7 +515,7 @@ body.still *,body.still *::before,body.still *::after{animation-play-state:pause
     </div>
     <div>
       <div class="chat">
-        <div class="top"><img src="img/face.jpg" alt=""><div><b>Quick brief</b><span>Two taps, then copy it to me</span></div></div>
+        <div class="top"><img src="img/face.jpg" alt=""><div><b>Quick brief</b><span>Two taps, then send it to me</span></div></div>
         <div class="log" id="log" aria-live="polite"></div>
         <div class="pick" id="pick"></div>
       </div>
@@ -533,9 +535,9 @@ body.still *,body.still *::before,body.still *::after{animation-play-state:pause
 /* ===== EDIT YOUR CONTACT DETAILS HERE =====
    Fill these in and they show up as working links in the contact section. Empty ones stay hidden. */
 const CONTACT = {
-  email: "",       // e.g. "name@gmail.com"
+  email: "bravodudy064@gmail.com",       // e.g. "name@gmail.com"
   instagram: "",   // e.g. "yourhandle" (without the @)
-  phone: ""        // e.g. "+91 98765 43210" (also used for WhatsApp)
+  phone: "+91 81685 23795"
 };
 
 {
@@ -742,7 +744,8 @@ async function brief() {
     ask(["This week","This month","No rush"], async when => {
       const msg = `Hi Ankur, I need: ${what}. Timeline: ${when.toLowerCase()}. Can we talk?`;
       await me("Here is your message, ready to send:"); await wait(250); say(msg, 1);
-      const c = document.createElement("button"); c.className = "main"; c.textContent = "Copy message";
+      if (CONTACT.email) { const m = document.createElement("a"); m.className = "main"; m.textContent = "Email it to me"; m.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent("Video work: " + what)}&body=${encodeURIComponent(msg)}`; pick.append(m); }
+      const c = document.createElement("button"); if (!CONTACT.email) c.className = "main"; c.textContent = "Copy message";
       c.onclick = () => navigator.clipboard.writeText(msg).then(() => c.textContent = "Copied", () => c.textContent = "Select the text above to copy");
       const r = document.createElement("button"); r.textContent = "Start again"; r.onclick = brief;
       pick.append(c, r);
@@ -754,7 +757,7 @@ const chatObs = new IntersectionObserver(es => { if (es[0].isIntersecting) { cha
 /* ---------- contact rows ---------- */
 [["Email", CONTACT.email, v => "mailto:" + v, v => v],
  ["Instagram", CONTACT.instagram, v => "https://instagram.com/" + v.replace("@",""), v => "@" + v.replace("@","")],
- ["WhatsApp", CONTACT.phone, v => "https://wa.me/" + v.replace(/\D/g,""), v => v]].forEach(([n, v, h, s]) => {
+ ["Phone", CONTACT.phone, v => "tel:" + v.replace(/[^\d+]/g,""), v => v]].forEach(([n, v, h, s]) => {
   if (!v) return;
   const li = document.createElement("li"), a = document.createElement("a"); li.append(n, a); a.textContent = s(v); a.href = h(v); $("#fav").append(li);
 });
