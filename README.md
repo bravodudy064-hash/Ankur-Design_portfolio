@@ -1,11 +1,11 @@
-# Edit Quest — Ankur Kumar's video editing portfolio
+# Ankur Kumar, video editor
 
-A video editing portfolio built as a retro pixel platformer. Walk the pixel editor through World 1-1, step up to an arcade cabinet and press ↓ to play each edit, or use the Level select grid below the game.
+Portfolio website: AI ad films, AI story series, reels, motion graphics and YouTube edits.
 
-- `index.html`: the whole site (no build step)
-- `videos/`: web-compressed edits
-- `posters/`: still frames used on the cabinets and cards
+Live site: https://bravodudy064-hash.github.io/Ankur-Design_portfolio/
 
-Controls: ← → walk · ↑ / Space jump · ↓ / E / Enter play. On phones, use the on-screen buttons.
-
-To host it free, turn on GitHub Pages for the `main` branch (Settings → Pages).
+- `index.html`: the whole site, no build step. Contact details go in the `CONTACT` block near the bottom.
+- `videos/`: web versions of each edit
+- `previews/`: short silent loops
+- `posters/`: still frames
+- `pixel/`: the earlier pixel-game portfolio, live at `/pixel/`
